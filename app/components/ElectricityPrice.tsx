@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Card } from './ui/card'
 import { Input } from './ui/input'
 import { ScrollArea } from './ui/scroll-area'
@@ -117,6 +117,20 @@ export default function ElectricityPrice() {
       }
     }
   }
+
+  // Kommer kunden från Elins länk (?postnummer=...) fylls postnumret i
+  // automatiskt så fort priserna har laddats, så det slipper skrivas igen.
+  const appliedParamRef = useRef(false)
+  useEffect(() => {
+    if (appliedParamRef.current || !apiData) return
+    appliedParamRef.current = true
+    const param = new URLSearchParams(window.location.search).get('postnummer')
+    if (!param) return
+    const value = param.replace(/\D/g, '').slice(0, 3)
+    if (value.length >= 2) {
+      handlePostalCodeChange({ target: { value } } as React.ChangeEvent<HTMLInputElement>)
+    }
+  }, [apiData])
 
   return (
     <div className="w-full max-w-4xl mx-auto p-4">
